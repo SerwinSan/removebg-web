@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bg Remover by Serwin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+<header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center">
+            
+            <div class="text-center md:text-left mb-4 md:mb-0">
+                <h1 class="text-2xl font-bold"><i class="fas fa-magic mr-2"></i>Background Remover</h1>
+                <p class="text-indigo-200 text-sm">Hapus / Ganti Background Foto</p>
+            </div>
+
+            <a href="https://laravel-pdf-tools-production.up.railway.app/" target="_blank" class="flex items-center bg-blue-500 hover:bg-indigo-700 text-white border border-indigo-400 px-4 py-2 rounded-lg transition text-sm font-medium">
+                <i class="fas fa-globe mr-2"></i> PDF Tools Website
+            </a>
+            
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto p-4 flex flex-col items-center justify-center">
+        
+        <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-4xl">
+            <div class="text-center mb-6">
+                <label for="fileInput" class="cursor-pointer flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-blue-300 rounded-lg hover:bg-indigo-50 transition">
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-blue-400 mb-3"></i>
+                        <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Klik upload</span> atau drag & drop</p>
+                    </div>
+                    <input id="fileInput" type="file" class="hidden" accept="image/*" />
+                </label>
+                <p id="fileName" class="mt-2 text-sm text-gray-600 font-medium hidden"></p>
+            </div>
+
+            <div id="colorOptions" class="hidden mb-6">
+                <p class="text-sm text-gray-600 mb-2 font-semibold">Pilih Background Output:</p>
+                <div class="flex flex-wrap justify-center gap-3 items-center">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="bgcolor" value="transparan" class="peer hidden" checked>
+                        <div class="w-10 h-10 rounded-full border-2 border-gray-300 peer-checked:border-blue-600 peer-checked:ring-2 peer-checked:ring-indigo-300 bg-gray-100 flex items-center justify-center" title="Transparan">
+                            <i class="fas fa-slash text-gray-400 text-xs"></i>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="bgcolor" value="red" class="peer hidden">
+                        <div class="w-10 h-10 rounded-full border-2 border-gray-300 peer-checked:border-indigo-600 peer-checked:ring-2 peer-checked:ring-indigo-300 bg-red-600" title="Merah"></div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="bgcolor" value="blue" class="peer hidden">
+                        <div class="w-10 h-10 rounded-full border-2 border-gray-300 peer-checked:border-indigo-600 peer-checked:ring-2 peer-checked:ring-indigo-300 bg-blue-600" title="Biru"></div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="bgcolor" value="white" class="peer hidden">
+                        <div class="w-10 h-10 rounded-full border-2 border-gray-300 peer-checked:border-indigo-600 peer-checked:ring-2 peer-checked:ring-indigo-300 bg-white" title="Putih"></div>
+                    </label>
+                    <div class="flex flex-col items-center">
+                        <label class="cursor-pointer flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 overflow-hidden relative" title="Warna Bebas">
+                            <input type="color" id="customColorPicker" class="absolute -top-2 -left-2 w-16 h-16 cursor-pointer p-0 border-0">
+                        </label>
+                     </div>
+                </div>
+                <p id="customColorText" class="text-xs text-gray-400 mt-1 hidden">Custom aktif</p>
+            </div>
+
+            <button id="processBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition disabled:opacity-50 hidden">
+                Proses Foto
+            </button>
+
+            <div id="loading" class="hidden text-center py-8">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                <p class="mt-2 text-gray-500">Sedang menyulap foto tunggu sebentar yaa hehe...</p>
+            </div>
+
+            <div id="resultArea" class="hidden mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="text-center">
+                    <h3 class="font-semibold mb-2 text-gray-700">Asli</h3>
+                    <img id="originalImg" class="max-h-64 mx-auto rounded-lg border border-gray-200">
+                </div>
+                <div class="text-center">
+                    <h3 class="font-semibold mb-2 text-green-600">Hasil</h3>
+                    <div class="relative group inline-block">
+                        <div class="bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] bg-gray-200 max-h-64 rounded-lg overflow-hidden border border-gray-200">
+                             <img id="processedImg" class="max-h-64 mx-auto">
+                        </div>
+                        <a id="downloadLink" href="#" download="hasil-foto.png" class="mt-4 inline-block bg-green-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-600 transition">
+                            <i class="fas fa-download mr-1"></i> Download
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-4 text-gray-400 text-sm">
+        <p>&copy; 2026 Serwin</p>
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const processBtn = document.getElementById('processBtn');
+        const fileName = document.getElementById('fileName');
+        const colorOptions = document.getElementById('colorOptions');
+        const loading = document.getElementById('loading');
+        const resultArea = document.getElementById('resultArea');
+        const originalImg = document.getElementById('originalImg');
+        const processedImg = document.getElementById('processedImg');
+        const downloadLink = document.getElementById('downloadLink');
+        const customColorPicker = document.getElementById('customColorPicker');
+        const customColorText = document.getElementById('customColorText');
+
+        let selectedFile = null;
+
+        // 1. Handle File Selection
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                selectedFile = e.target.files[0];
+                fileName.textContent = `File: ${selectedFile.name}`;
+                fileName.classList.remove('hidden');
+                
+                // Munculkan opsi warna dan tombol
+                colorOptions.classList.remove('hidden');
+                processBtn.classList.remove('hidden');
+                
+                originalImg.src = URL.createObjectURL(selectedFile);
+                resultArea.classList.add('hidden');
+            }
+        });
+
+        // 2. Logic Reset Radio jika Color Picker digunakan
+        customColorPicker.addEventListener('input', () => {
+            // Matikan semua radio button jika user menggeser color picker
+            const radios = document.querySelectorAll('input[name="bgcolor"]');
+            radios.forEach(r => r.checked = false);
+            customColorText.classList.remove('hidden');
+        });
+
+        // Logic Reset tulisan custom jika Radio digunakan
+        const radios = document.querySelectorAll('input[name="bgcolor"]');
+        radios.forEach(r => {
+            r.addEventListener('change', () => {
+                customColorText.classList.add('hidden');
+            });
+        });
+
+        // 3. Handle Process Button (Fungsi Utama)
+        processBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // UI Updates saat loading
+            processBtn.classList.add('hidden');
+            colorOptions.classList.add('hidden');
+            loading.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+
+            // --- LOGIKA PENENTUAN WARNA ---
+            let colorToSend = 'transparan';
+            
+            // Cek apakah ada radio button yang dipilih?
+            const checkedRadio = document.querySelector('input[name="bgcolor"]:checked');
+            
+            if (checkedRadio) {
+                // Jika user memilih salah satu radio button (Merah, Biru, dll)
+                colorToSend = checkedRadio.value;
+            } else {
+                // Jika tidak ada radio yang dipilih, berarti user pakai Custom Color Picker
+                colorToSend = customColorPicker.value;
+            }
+
+            // Siapkan data untuk dikirim
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('bg_color', colorToSend);
+
+            try {
+                // Kirim ke Backend
+                const response = await fetch('/process-image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    
+                    processedImg.src = url;
+                    downloadLink.href = url;
+                    
+                    loading.classList.add('hidden');
+                    resultArea.classList.remove('hidden');
+                    processBtn.classList.remove('hidden');
+                    colorOptions.classList.remove('hidden');
+                } else {
+                    alert("Gagal memproses gambar. Pastikan format file benar.");
+                    loading.classList.add('hidden');
+                    processBtn.classList.remove('hidden');
+                    colorOptions.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Terjadi kesalahan sistem.");
+                loading.classList.add('hidden');
+                processBtn.classList.remove('hidden');
+                colorOptions.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
